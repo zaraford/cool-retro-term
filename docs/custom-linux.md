@@ -19,9 +19,13 @@ The two-pass Qt resource compiler reduces memory use for bundled fonts. Close al
 
 The first window starts centered on the primary screen. Subsequent windows cascade. The last window closed supplies the next session's normal bounds and maximized state. Quit uses the active window. Wayland compositors control positioning.
 
+Settings first opens over the requesting terminal. Its position, size and maximized state are saved separately from the terminal, even if you quit while Settings is open.
+
 Press Ctrl+, to open Settings. In nostalgic mode Shift+right-click also opens Settings. The Shortcuts tab supports filtering, recording one combination per action, clearing and resetting. Esc cancels recording. Changes are saved immediately. Linux keeps Ctrl+Shift+W for closing a tab. Close Window and the six editing commands start unassigned. The desktop may intercept combinations such as Alt+grave before they reach the application.
 
 Copy on Ctrl+C clears a nonempty selection after copying. Without a selection it sends the terminal interrupt byte. Paste on Ctrl+V takes precedence over quoted insert or Vim visual block mode. X11 matches the US and Ukrainian layouts by physical key position. Unassigned keys continue to the terminal. Enable PF/PA functions under Retro before assigning their keys.
+
+Plain Backspace sends DEL (0x7f), leaving Ctrl+H available as a separate shell binding. Assign Ctrl+Backspace to Delete previous word to send Ctrl+W.
 
 Editing assumes an Emacs-style shell keymap. Word movement sends Esc b/f. Word deletion sends Ctrl+W or Esc d. Delete to end sends Ctrl+K. Delete to start sends Ctrl+U for Bash. For a directly launched zsh it sends Ctrl+Space, Ctrl+A and Esc w to kill the region up to the cursor. Remote shells and applications can interpret these bytes differently.
 

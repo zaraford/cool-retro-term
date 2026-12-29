@@ -146,11 +146,7 @@ ApplicationWindow {
         id: showsettingsAction
         text: qsTr("Settings")
         shortcut: seq("settings")
-        onTriggered: {
-            settingsWindow.show()
-            settingsWindow.requestActivate()
-            settingsWindow.raise()
-        }
+        onTriggered: settingsWindow.openFor(terminalWindow)
     }
     Action {
         id: copyAction

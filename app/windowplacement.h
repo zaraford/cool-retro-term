@@ -13,11 +13,14 @@ class WindowPlacement : public QObject
 public:
     explicit WindowPlacement(QObject *parent = nullptr);
     Q_INVOKABLE void show(QWindow *window, WindowPlacement *previous);
+    Q_INVOKABLE void showSettings(QWindow *window, QWindow *owner);
     Q_INVOKABLE void save();
     Q_INVOKABLE void toggleFullscreen();
 
 private:
+    void restore(QWindow *window, WindowPlacement *previous, QWindow *owner);
     void remember();
+    QString m_group = QStringLiteral("Window");
     QPointer<QWindow> m_window;
     QTimer m_settled;
     QRect m_normal;

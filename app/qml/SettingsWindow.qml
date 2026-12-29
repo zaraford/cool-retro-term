@@ -23,6 +23,7 @@ import QtQuick.Controls 2.1
 import QtQuick.Window 2.1
 import QtQuick.Layouts 1.3
 import QtQuick.Dialogs
+import CoolRetroTerm 1.0
 
 ApplicationWindow {
     readonly property real tabButtonPadding: 10
@@ -33,7 +34,18 @@ ApplicationWindow {
     minimumWidth: 620
     minimumHeight: 460
     height: 580
-    onClosing: shortcutEditor.cancel()
+    property WindowPlacement placement: WindowPlacement {}
+
+    function openFor(terminal) {
+        placement.showSettings(settings_window, terminal)
+        raise()
+        requestActivate()
+    }
+
+    onClosing: {
+        shortcutEditor.cancel()
+        placement.save()
+    }
 
     Item {
         anchors { fill: parent; }
