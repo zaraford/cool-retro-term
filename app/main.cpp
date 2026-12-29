@@ -19,6 +19,7 @@
 #include <QLoggingCategory>
 
 #include <fileio.h>
+#include "windowplacement.h"
 #include <fontlistmodel.h>
 #include <fontmanager.h>
 #include <termquery.h>
@@ -103,6 +104,7 @@ int main(int argc, char *argv[])
     FileIO fileIO;
     TermQuery termQuery;
 
+    qmlRegisterType<WindowPlacement>("CoolRetroTerm", 1, 0, "WindowPlacement");
     qmlRegisterType<FontManager>("CoolRetroTerm", 1, 0, "FontManager");
     qmlRegisterUncreatableType<FontListModel>("CoolRetroTerm", 1, 0, "FontListModel", "FontListModel is created by FontManager");
 

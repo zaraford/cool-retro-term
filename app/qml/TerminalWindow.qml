@@ -20,6 +20,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
+import CoolRetroTerm 1.0
 
 import "menus"
 import "logic/platform.js" as Platform
@@ -31,18 +32,14 @@ ApplicationWindow {
     width: 1024
     height: 768
 
-    // Show the window once it is ready.
-    Component.onCompleted: {
-        visible = true
-    }
+    property WindowPlacement placement: WindowPlacement {}
 
     minimumWidth: 320
     minimumHeight: 240
 
     visible: false
 
-    property bool fullscreen: false
-    onFullscreenChanged: visibility = (fullscreen ? Window.FullScreen : Window.Windowed)
+    readonly property bool fullscreen: visibility === Window.FullScreen
 
     menuBar: WindowMenu { }
 
@@ -103,7 +100,7 @@ ApplicationWindow {
         // F11 (Windows/Linux) or Cmd+Ctrl+F (macOS): the native binding on
         // every platform, so it works whether or not a menu bar is showing.
         shortcut: seq("fullscreen")
-        onTriggered: fullscreen = !fullscreen
+        onTriggered: placement.toggleFullscreen()
         checkable: true
         checked: fullscreen
     }
@@ -135,7 +132,10 @@ ApplicationWindow {
         id: quitAction
         text: qsTr("Quit")
         shortcut: seq("quit")
-        onTriggered: appSettings.close()
+        onTriggered: {
+            placement.save()
+            appSettings.close()
+        }
     }
     Action {
         id: showsettingsAction

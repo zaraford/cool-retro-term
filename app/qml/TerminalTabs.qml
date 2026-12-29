@@ -28,7 +28,7 @@ Item {
     id: tabsRoot
 
     readonly property int innerPadding: 6
-    readonly property string currentTitle: tabsModel.get(currentIndex).title ?? "cool-retro-term"
+    readonly property string currentTitle: tabsModel.get(currentIndex)?.title || "cool-retro-term"
     property alias currentIndex: tabBar.currentIndex
     readonly property int count: tabsModel.count
     property size terminalSize: Qt.size(0, 0)
@@ -69,6 +69,8 @@ Item {
     }
 
     function closeTab(index) {
+        if (index < 0 || index >= tabsModel.count)
+            return
         if (tabsModel.count <= 1) {
             terminalWindow.close()
             return
@@ -162,7 +164,8 @@ Item {
                             activate()
                         }
                     }
-                    onTitleChanged: tabsModel.setProperty(index, "title", normalizeTitle(title))
+                    onTitleChanged: if (index >= 0 && index < tabsModel.count)
+                                        tabsModel.setProperty(index, "title", normalizeTitle(title))
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     onSessionFinished: tabsRoot.closeTab(index)

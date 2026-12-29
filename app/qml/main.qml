@@ -53,12 +53,13 @@ QtObject {
     property var activeWindow: null
 
     function createWindow() {
-        var window = windowComponent.createObject(null)
+        var previous = activeWindow
+        var window = windowComponent.createObject(appRoot)
         if (!window)
             return
 
         windowsModel.append({ window: window })
-        window.show()
+        window.placement.show(window, previous ? previous.placement : null)
         window.requestActivate()
     }
 
@@ -114,6 +115,8 @@ QtObject {
         if (activeWindow === window)
             activeWindow = null
 
+        if (windowsModel.count === 0)
+            window.placement.save()
         window.destroy()
 
         if (windowsModel.count === 0) {

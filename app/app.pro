@@ -117,3 +117,6 @@ unix {
 
     INSTALLS += icon32 icon64 icon128 icon256
 }
+
+HEADERS += windowplacement.h
+SOURCES += windowplacement.cpp
