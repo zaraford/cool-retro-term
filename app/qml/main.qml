@@ -30,6 +30,8 @@ QtObject {
         onInitializedSettings: appRoot.createWindow()
     }
 
+    property ShortcutSettings shortcuts: ShortcutSettings {}
+
     property TimeManager timeManager: TimeManager {
         enableTimer: windowsModel.count > 0
     }

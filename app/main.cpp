@@ -20,6 +20,7 @@
 
 #include <fileio.h>
 #include "windowplacement.h"
+#include "shortcutrouter.h"
 #include <fontlistmodel.h>
 #include <fontmanager.h>
 #include <termquery.h>
@@ -100,6 +101,7 @@ int main(int argc, char *argv[])
         qWarning() << "KDSingleApplication: primary not reachable, continuing as independent instance.";
     }
 
+    ShortcutRouter shortcutRouter;
     QQmlApplicationEngine engine;
     FileIO fileIO;
     TermQuery termQuery;
@@ -134,6 +136,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("workdir", getNamedArgument(args, "--workdir", QDir::currentPath()));
     engine.rootContext()->setContextProperty("fileIO", &fileIO);
     engine.rootContext()->setContextProperty("termQuery", &termQuery);
+    engine.rootContext()->setContextProperty("shortcutRouter", &shortcutRouter);
 
     // Manage import paths for Linux and OSX.
     QStringList importPathList = engine.importPathList();

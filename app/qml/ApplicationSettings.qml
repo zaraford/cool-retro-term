@@ -55,9 +55,15 @@ QtObject {
     // On screen IBM 3270 style PF/PA key legend.
     property bool showPfKeys: false
     // JSON produced by logic/pfkeys.js.  pfAssignments is derived from it so
-    // that rewriting the string rebuilds every bound Shortcut delegate.
+    // that rewrites update the keyboard router and the legend together.
     property string pfKeys: ""
-    readonly property var pfAssignments: PfKeys.parse(pfKeys)
+    property var shortcutOverrides: ({})
+    readonly property var pfAssignments: {
+        const slots = PfKeys.parse(pfKeys)
+        for (let i = 0; i < slots.length; ++i)
+            slots[i].key = shortcutOverrides["pf" + i] ?? slots[i].key
+        return slots
+    }
 
     function setPfAssignments(assignments) {
         pfKeys = PfKeys.serialize(assignments)
@@ -263,6 +269,7 @@ QtObject {
             "nostalgicMode": nostalgicMode,
             "showPfKeys": showPfKeys,
             "pfKeys": pfKeys,
+            "shortcuts": shortcutOverrides,
             "audioEnabled": audioEnabled,
             "keyClick": keyClick,
             "keyClickVolume": keyClickVolume,
@@ -376,6 +383,7 @@ QtObject {
         var retro = RetroDefaults.merge(settings)
         nostalgicMode = retro.nostalgicMode
         showPfKeys = retro.showPfKeys
+        shortcutOverrides = settings.shortcuts || {}
         pfKeys = retro.pfKeys
         audioEnabled = retro.audioEnabled
         keyClick = retro.keyClick

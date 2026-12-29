@@ -23,7 +23,6 @@ import QtQuick.Controls
 import CoolRetroTerm 1.0
 
 import "menus"
-import "logic/platform.js" as Platform
 import "logic/pfkeys.js" as PfKeys
 
 ApplicationWindow {
@@ -62,37 +61,43 @@ ApplicationWindow {
 
     title: terminalTabs.currentTitle
 
-    // Let the window manager aware of which window we are on, so that
-    // "next window" starts from the right place.
+    // Start window cycling from the last active terminal.
     onActiveChanged: {
         if (active)
             appRoot.activeWindow = terminalWindow
     }
 
-    /**
-     * Resolve one entry of the platform key map.
-     *
-     * Everything is a plain sequence string ("Ctrl+Shift+N") except the few
-     * functions where Qt already knows the platform's own convention: those
-     * are spelled "StandardKey.X" here and handed to Qt as the real enum, so
-     * the shortcut lands exactly where the OS puts it.
-     */
-    function keySequence(name) {
-        switch (name) {
-        case "StandardKey.FullScreen": return StandardKey.FullScreen
-        case "StandardKey.Quit":       return StandardKey.Quit
-        case "StandardKey.Copy":       return StandardKey.Copy
-        case "StandardKey.Paste":      return StandardKey.Paste
-        case "StandardKey.ZoomIn":     return StandardKey.ZoomIn
-        case "StandardKey.ZoomOut":    return StandardKey.ZoomOut
-        default:                       return name
+    readonly property bool terminalShortcuts: true
+    Component.onCompleted: shortcutRouter.watch(terminalWindow)
+
+    function seq(name) {
+        return appRoot.shortcuts.bindings[name] || ""
+    }
+
+    Connections {
+        target: shortcutRouter
+        function onActivated(window, action) {
+            if (window !== terminalWindow)
+                return
+            if (action.startsWith("pf"))
+                terminalWindow.dispatchPfAction(Number(action.slice(2)))
+            else if (action.startsWith("tab")) {
+                const tab = Number(action.slice(3)) - 1
+                if (tab >= 0 && tab < terminalTabs.count)
+                    terminalTabs.currentIndex = tab
+            } else if (action.startsWith("profile/")) {
+                const i = appSettings.getProfileIndexByName(action.slice(8))
+                if (i >= 0)
+                    appSettings.loadProfile(i)
+            } else if (action === "copy" && seq("copy") === "Ctrl+C") {
+                terminalWindow.terminalCommand("conditionalCopy")
+            } else {
+                terminalWindow.dispatchAppAction(action)
+            }
         }
     }
 
-    /** The sequence for a named function on the current platform. */
-    function seq(name) {
-        return keySequence(Platform.sequence(Qt.platform.os, name))
-    }
+    signal terminalCommand(string command)
 
     Action {
         id: fullscreenAction
@@ -171,6 +176,7 @@ ApplicationWindow {
     }
     Action {
         id: showAboutAction
+        shortcut: seq("about")
         text: qsTr("About")
         onTriggered: {
             aboutDialog.show()
@@ -190,75 +196,6 @@ ApplicationWindow {
         shortcut: seq("closeTab")
         onTriggered: terminalTabs.closeTab(terminalTabs.currentIndex)
     }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+1" : "Alt+1"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 0) terminalTabs.currentIndex = 0
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+2" : "Alt+2"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 1) terminalTabs.currentIndex = 1
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+3" : "Alt+3"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 2) terminalTabs.currentIndex = 2
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+4" : "Alt+4"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 3) terminalTabs.currentIndex = 3
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+5" : "Alt+5"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 4) terminalTabs.currentIndex = 4
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+6" : "Alt+6"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 5) terminalTabs.currentIndex = 5
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+7" : "Alt+7"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 6) terminalTabs.currentIndex = 6
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+8" : "Alt+8"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 7) terminalTabs.currentIndex = 7
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+9" : "Alt+9"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 8) terminalTabs.currentIndex = 8
-    }
-
-    /***************************************************************************
-    * IBM 3270 style PF / PA keys.
-    *
-    * One Shortcut per slot, scoped to this window.  A slot whose function is
-    * "Off" keeps its Shortcut *disabled*, which is precisely what lets the raw
-    * F-key fall through to the shell untouched; anything else is claimed here
-    * before the terminal widget ever sees it.
-    *
-    * The legend these keys belong to is drawn by PfKeyBar inside the CRT
-    * shader input, and it deliberately has no mouse handling at all.
-    ***************************************************************************/
-    Instantiator {
-        model: appSettings.pfAssignments.length
-        delegate: Shortcut {
-            sequence: index < appSettings.pfAssignments.length
-                      ? appSettings.pfAssignments[index].key : ""
-            context: Qt.WindowShortcut
-            enabled: index < appSettings.pfAssignments.length
-                     && PfKeys.intercepts(appSettings.pfAssignments[index])
-            onActivated: terminalWindow.dispatchPfAction(index)
-        }
-    }
-
     /** Execute the function bound to PF/PA slot `index`. */
     function dispatchPfAction(index) {
         // The Shortcut consumed the keystroke, so the terminal never saw it:
@@ -300,7 +237,11 @@ ApplicationWindow {
         case "settings":    showsettingsAction.trigger(); break
         case "copy":        copyAction.trigger(); break
         case "paste":       pasteAction.trigger(); break
-        default: break
+        case "zoomIn":      zoomIn.trigger(); break
+        case "zoomOut":     zoomOut.trigger(); break
+        case "about":       showAboutAction.trigger(); break
+        case "quit":        quitAction.trigger(); break
+        default: terminalCommand(id); break
         }
     }
 

@@ -23,14 +23,13 @@ import QtQuick.Layouts
 
 import "Components"
 import "logic/pfkeys.js" as PfKeys
-import "logic/platform.js" as Platform
 
 ScrollView {
     id: retroTab
     clip: true
+    onVisibleChanged: if (!visible && shortcutEditor) shortcutEditor.cancel()
 
     readonly property int slotCount: appSettings.pfAssignments.length
-    readonly property var keyMap: Platform.sequences(Qt.platform.os)
     readonly property int collisionCount: PfKeys.collisions(appSettings.pfAssignments).length
 
     function setSlot(index, patch) {
@@ -73,16 +72,8 @@ ScrollView {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.75
-                    text: qsTr("Nothing on screen suggests a graphical interface. "
-                               + "Everything is driven from the keyboard: "
-                               + "settings %1, new window %2, next window %3, "
-                               + "close window %4, fullscreen %5, quit %6.")
-                        .arg(retroTab.keyMap.settings)
-                        .arg(retroTab.keyMap.newWindow)
-                        .arg(retroTab.keyMap.nextWindow)
-                        .arg(retroTab.keyMap.closeWindow)
-                        .arg("F11")
-                        .arg(retroTab.keyMap.quit)
+                    text: qsTr("Open Settings with Shift+right-click in nostalgic mode. "
+                               + "Use the Shortcuts tab to change keyboard controls.")
                 }
 
                 CheckBox {
@@ -117,12 +108,8 @@ ScrollView {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.75
-                    text: qsTr("Twelve PF keys and three PA keys, as on an IBM "
-                               + "3270. A function of \"Off\" hands the key back "
-                               + "to the shell untouched. Use %1 and %2 for the "
-                               + "window actions the desktop does not already own.")
-                        .arg(retroTab.keyMap.nextWindow)
-                        .arg(retroTab.keyMap.newWindow)
+                    text: qsTr("Choose a function to enable a key. Off passes the key to the terminal. "
+                               + "Click an enabled sequence to record a new shortcut.")
                 }
 
                 Label {
@@ -168,17 +155,13 @@ ScrollView {
                             font.family: "monospace"
                         }
 
-                        TextField {
+                        Button {
                             objectName: "pfKey_" + slotRow.index
-                            Layout.preferredWidth: 110
-                            text: slotRow.assignment ? slotRow.assignment.key : ""
-                            onEditingFinished: {
-                                var value = text.trim()
-                                if (value.length > 0)
-                                    retroTab.setSlot(slotRow.index, { key: value })
-                                else
-                                    text = slotRow.assignment ? slotRow.assignment.key : ""
-                            }
+                            Layout.preferredWidth: 125
+                            enabled: slotRow.assignment && PfKeys.intercepts(slotRow.assignment)
+                            text: shortcutEditor.recording === "pf" + slotRow.index
+                                ? qsTr("Press keys…") : (slotRow.assignment?.key || qsTr("Unassigned"))
+                            onClicked: shortcutEditor.capture("pf" + slotRow.index)
                         }
 
                         ComboBox {
@@ -189,7 +172,11 @@ ScrollView {
                             model: PfKeys.ACTIONS
                             currentIndex: slotRow.actionIndex
                             onActivated: {
-                                retroTab.setSlot(slotRow.index, { action: currentValue })
+                                if (currentValue === "pass")
+                                    retroTab.setSlot(slotRow.index, { action: currentValue })
+                                else
+                                    shortcutEditor.propose("pf" + slotRow.index,
+                                                           shortcutRouter.canonical(slotRow.assignment.key), currentValue)
                                 // Interacting with a ComboBox writes its index
                                 // imperatively and would otherwise drop the
                                 // binding, leaving the row stale after a reset.
@@ -213,7 +200,15 @@ ScrollView {
                 Button {
                     objectName: "resetPfKeysButton"
                     text: qsTr("Reset PF/PA keys to defaults")
-                    onClicked: appSettings.resetPfAssignments()
+                    onClicked: {
+                        const overrides = Object.assign({}, appSettings.shortcutOverrides)
+                        for (let i = 0; i < retroTab.slotCount; ++i)
+                            delete overrides["pf" + i]
+                        if (appRoot.shortcuts.owner("Ctrl+F1", "pf12"))
+                            overrides.pf12 = ""
+                        appSettings.shortcutOverrides = overrides
+                        appSettings.resetPfAssignments()
+                    }
                 }
             }
         }

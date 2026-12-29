@@ -21,12 +21,16 @@ HEADERS += \
     fileio.h \
     fontmanager.h \
     fontlistmodel.h \
+    windowplacement.h \
+    shortcutrouter.h \
     termquery.h
 
 SOURCES += main.cpp \
     fileio.cpp \
     fontmanager.cpp \
     fontlistmodel.cpp \
+    windowplacement.cpp \
+    shortcutrouter.cpp \
     termquery.cpp
 
 macx:ICON = icons/crt.icns
@@ -117,6 +121,3 @@ unix {
 
     INSTALLS += icon32 icon64 icon128 icon256
 }
-
-HEADERS += windowplacement.h
-SOURCES += windowplacement.cpp

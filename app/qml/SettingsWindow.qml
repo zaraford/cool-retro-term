@@ -29,8 +29,11 @@ ApplicationWindow {
 
     id: settings_window
     title: qsTr("Settings")
-    width: 640
-    height: 520
+    width: 700
+    minimumWidth: 620
+    minimumHeight: 460
+    height: 580
+    onClosing: shortcutEditor.cancel()
 
     Item {
         anchors { fill: parent; }
@@ -58,6 +61,10 @@ ApplicationWindow {
                 padding: tabButtonPadding
                 text: qsTr("Advanced")
             }
+            TabButton {
+                padding: tabButtonPadding
+                text: qsTr("Shortcuts")
+            }
         }
 
         StackLayout {
@@ -76,6 +83,7 @@ ApplicationWindow {
             SettingsEffectsTab { }
             SettingsRetroTab { }
             SettingsAdvancedTab { }
+            SettingsShortcutsTab { id: shortcutEditor }
         }
     }
 }

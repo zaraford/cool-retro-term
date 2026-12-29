@@ -72,6 +72,29 @@ Item{
         return true
     }
 
+    Connections {
+        target: terminalWindow
+        function onTerminalCommand(command) {
+            if (!terminalContainer.isActive)
+                return
+            if (command === "conditionalCopy") {
+                if (!kterminal.copyAndClearSelection())
+                    ksession.sendText("\x03")
+                return
+            }
+            // ZLE's Ctrl+U kills the entire line. Set a mark, move to the
+            // beginning and kill the region instead, keeping the suffix.
+            const zsh = /(^|\/)zsh$/.test(ksession.shellProgram)
+            const sequences = {
+                movePrevious: "\x1bb", moveNext: "\x1bf",
+                deletePrevious: "\x17", deleteNext: "\x1bd",
+                deleteStart: zsh ? "\x00\x01\x1bw" : "\x15", deleteEnd: "\x0b"
+            }
+            if (sequences[command])
+                ksession.sendText(sequences[command])
+        }
+    }
+
     // Manage copy and paste
     Connections {
         target: copyAction
@@ -391,6 +414,8 @@ Item{
             if ((!kterminal.terminalUsesMouse || mouse.modifiers & Qt.ShiftModifier) && mouse.button == Qt.RightButton) {
                 if (contextmenu)
                     contextmenu.popup();
+                else if (mouse.modifiers & Qt.ShiftModifier)
+                    showsettingsAction.trigger();
             } else {
                 var coord = correctDistortion(mouse.x, mouse.y);
                 kterminal.simulateMousePress(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers)
