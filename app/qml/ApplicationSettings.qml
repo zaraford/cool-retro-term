@@ -132,6 +132,7 @@ QtObject {
 
     property bool blinkingCursor: false
 
+    property real scrollSpeed: 1.0
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
     property real windowOpacity: 1.0
@@ -260,7 +261,8 @@ QtObject {
             "bellVolume": bellVolume,
             "highlightActiveLine": highlightActiveLine,
             "activeLineOpacity": activeLineOpacity,
-            "cursorStyle": cursorStyle
+            "cursorStyle": cursorStyle,
+            "scrollSpeed": scrollSpeed
         }
         return stringify(settings)
     }
@@ -345,6 +347,8 @@ QtObject {
         fontScaling = settings.fontScaling !== undefined ? settings.fontScaling : fontScaling
 
         showMenubar = settings.showMenubar !== undefined ? settings.showMenubar : showMenubar
+
+        scrollSpeed = settings.scrollSpeed !== undefined ? settings.scrollSpeed : scrollSpeed
 
         bloomQuality = settings.bloomQuality !== undefined ? settings.bloomQuality : bloomQuality
         burnInQuality = settings.burnInQuality
