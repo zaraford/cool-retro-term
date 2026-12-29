@@ -165,6 +165,8 @@ Item{
             function ensureMultiple(size, factor) {
                 return Math.round(size / factor) * factor;
             }
+            smoothScrollDuration: appSettings.smoothScroll ? appSettings.smoothScrollDuration : 0
+            smoothScrollRedrawn: appSettings.smoothScrollRedrawn
 
             // A full height block cursor is what the 3270s and the PC BIOS
             // used; the half height variant is offered for the look of the

@@ -133,6 +133,15 @@ QtObject {
     property bool blinkingCursor: false
 
     property real scrollSpeed: 1.0
+    property bool smoothScroll: true
+    property int smoothScrollDuration: 150
+    readonly property int minSmoothScrollDuration: 50
+    readonly property int maxSmoothScrollDuration: 300
+    // Also slide text that the application redraws instead of letting the
+    // terminal scroll it, like windows side by side and pages turned in
+    // editors. These scrolls are guessed from the text.
+    property bool smoothScrollRedrawn: false
+
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
     property real windowOpacity: 1.0
@@ -262,7 +271,10 @@ QtObject {
             "highlightActiveLine": highlightActiveLine,
             "activeLineOpacity": activeLineOpacity,
             "cursorStyle": cursorStyle,
-            "scrollSpeed": scrollSpeed
+            "scrollSpeed": scrollSpeed,
+            "smoothScroll": smoothScroll,
+            "smoothScrollDuration": smoothScrollDuration,
+            "smoothScrollRedrawn": smoothScrollRedrawn
         }
         return stringify(settings)
     }
@@ -373,6 +385,11 @@ QtObject {
         highlightActiveLine = retro.highlightActiveLine
         activeLineOpacity = retro.activeLineOpacity
         cursorStyle = retro.cursorStyle
+        smoothScroll = settings.smoothScroll !== undefined ? settings.smoothScroll : smoothScroll
+        smoothScrollDuration = settings.smoothScrollDuration
+                !== undefined ? settings.smoothScrollDuration : smoothScrollDuration
+        smoothScrollRedrawn = settings.smoothScrollRedrawn
+                !== undefined ? settings.smoothScrollRedrawn : smoothScrollRedrawn
     }
 
     function loadProfileString(profileString) {
